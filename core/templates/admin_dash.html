@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- HEADER: Tiêu đề và các nút chức năng chính -->
+<div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+    <h2 class="fw-bold text-white">
+        <i class="bi bi-speedometer2 text-info me-2"></i>管理者用ダッシュボード
+    </h2>
+    <div class="d-flex gap-2">
+        <a href="{% url 'update_rules' %}" class="btn btn-outline-warning rounded-pill px-4 shadow-sm">
+            <i class="bi bi-pencil-square me-1"></i> 規約の編集
+        </a>
+        <a href="{% url 'add_equipment' %}" class="btn btn-success rounded-pill px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> 備品を追加
+        </a>
+    </div>
+</div>
+
+<!-- ALERT: Thông báo đơn chờ duyệt -->
+{% if pending_count > 0 %}
+<div class="alert alert-warning border-0 shadow-lg rounded-4 d-flex align-items-center mb-4 animate__animated animate__fadeInDown">
+    <i class="bi bi-exclamation-circle-fill fs-3 me-3"></i>
+    <div class="flex-grow-1">
+        <strong class="fs-5">未承認の申請があります！</strong><br>
+        現在、承認待ちの申請が <span class="badge bg-dark fs-6">{{ pending_count }}</span> 件あります。
+    </div>
+    <a href="#pending-section" class="btn btn-dark rounded-pill px-4 ms-3">確認する</a>
+</div>
+{% endif %}
+
+<!-- SECTION 1: Quản lý kho thiết bị -->
+<div class="card border-0 rounded-4 mb-3 admin-section-title">
+    <div class="card-body py-3 px-4 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-box-seam-fill text-info fs-4 me-3"></i>
+            <h4 class="mb-0 fw-bold text-white">倉庫内備品一覧</h4>
+        </div>
+        <span class="badge bg-light text-dark rounded-pill">合計: {{ items.count }} 点</span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5">
+    <div class="table-responsive">
+        <table class="table table-hover bg-white mb-0 align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th class="ps-4">画像</th>
+                    <th>名称</th>
+                    <th>管理番号</th>
+                    <th>状態</th>
+                    <th class="text-center">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="ps-4">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" style="width: 50px; height: 50px; object-fit: cover;" class="rounded border shadow-sm">
+                        {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center border text-muted" style="width: 50px; height: 50px; font-size: 10px;">No Image</div>
+                        {% endif %}
+                    </td>
+                    <td><strong class="text-dark">{{ item.name }}</strong></td>
+                    <td><code>{{ item.serial }}</code></td>
+                    <td>
+                        {% if item.status == 'available' %}
+                            <span class="badge bg-success rounded-pill px-3">利用可能</span>
+                        {% elif item.status == 'borrowed' %}
+                            <span class="badge bg-warning text-dark rounded-pill px-3">貸出中</span>
+                        {% else %}
+                            <span class="badge bg-danger rounded-pill px-3">故障中</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <a href="{% url 'update_equipment' item.pk %}" class="btn btn-sm btn-warning rounded-pill px-3 me-1">
+                            <i class="bi bi-pencil"></i> 直す
+                        </a>
+                        <a href="{% url 'delete_equipment' item.pk %}" class="btn btn-sm btn-danger rounded-pill px-3" onclick="return confirm('本当に削除しますか？')">
+                            <i class="bi bi-trash"></i> 削除
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- SECTION 2: Quản lý đơn mượn đồ -->
+<div id="pending-section" class="card border-0 rounded-4 mb-3 admin-section-title">
+    <div class="card-body py-3 px-4 d-flex align-items-center">
+        <i class="bi bi-bell-fill text-warning fs-4 me-3"></i>
+        <h4 class="mb-0 fw-bold text-white">備品貸出申請一覧 (未返却分)</h4>
+    </div>
+</div>
+
+<div class="card shadow-lg border-0 rounded-4 mb-5 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover bg-white mb-0 align-middle">
+            <thead class="table-light text-secondary fw-bold">
+                <tr>
+                    <th class="ps-4">画像</th>
+                    <th>申請者</th> 
+                    <th>備品名</th>
+                    <th>借用理由</th>
+                    <th>申請状況</th>
+                    <th class="text-center">承認・返却操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td class="ps-4">
+                        {% if req.equipment.image %}
+                            <img src="{{ req.equipment.image.url }}" style="width: 50px; height: 50px; object-fit: cover;" class="rounded border shadow-sm">
+                        {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center border text-muted" style="width: 50px; height: 50px; font-size: 10px;">No Image</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Kiểm tra an toàn để tránh lỗi NoReverseMatch -->
+                        {% if req.student.pk %}
+                            <a href="{% url 'user_detail' req.student.pk %}" class="text-info text-decoration-none fw-bold">
+                                <i class="bi bi-person-circle"></i> {{ req.student.username }}
+                            </a>
+                        {% else %}
+                            <span class="text-muted">不明なユーザー</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="text-dark fw-semibold">{{ req.equipment.name }}</span></td>
+                    <td style="max-width: 220px;">
+                        <small class="text-muted" title="{{ req.reason }}">{{ req.reason|default:"理由なし"|truncatechars:40 }}</small>
+                    </td>
+                    <td>
+                        {% if req.status == 'pending' %}
+                            <span class="badge bg-warning text-dark px-3 rounded-pill">承認待ち</span>
+                        {% elif req.status == 'approved' %}
+                            <span class="badge bg-info text-white px-3 rounded-pill">貸出中</span>
+                        {% elif req.status == 'returned' %}
+                            <span class="badge bg-secondary px-3 rounded-pill">返却済み</span>
+                        {% else %}
+                            <span class="badge bg-danger px-3 rounded-pill">却下</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if req.status == 'pending' %}
+                            <div class="btn-group shadow-sm rounded-pill overflow-hidden">
+                                <a href="{% url 'approve_request' req.pk %}" class="btn btn-sm btn-success px-3">承認</a>
+                                <a href="{% url 'reject_request' req.pk %}" class="btn btn-sm btn-danger px-3">却下</a>
+                            </div>
+                        {% elif req.status == 'approved' %}
+                            <a href="{% url 'return_item' req.pk %}" class="btn btn-sm btn-info text-white rounded-pill px-4 shadow-sm fw-bold">
+                                <i class="bi bi-arrow-return-left"></i> 返却確認
+                            </a>
+                        {% else %}
+                            <span class="text-muted small italic">処理済み</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted bg-light">
+                        <i class="bi bi-check2-circle d-block mb-2 text-success fs-1"></i>
+                        現在、未処理の貸出申請はありません。
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.admin-section-title {
+    background: linear-gradient(135deg, rgba(120, 20, 20, 0.95), rgba(60, 10, 10, 0.95));
+    box-shadow: 0 10px 25px rgba(255, 77, 77, 0.2);
+    border-left: 6px solid #ff4d4d !important;
+}
+
+.table { border-radius: 15px; border-collapse: separate; }
+.table thead th { border-bottom: none; font-size: 0.85rem; padding: 15px 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+.table tbody td { color: #333 !important; border-bottom: 1px solid #f0f0f0; }
+
+.alert-warning {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.005); }
+    100% { transform: scale(1); }
+}
+
+.badge { font-weight: 700; font-size: 0.75rem; }
+tbody tr:hover { background-color: #fcfcfc !important; }
+</style>
+
+{% endblock %}

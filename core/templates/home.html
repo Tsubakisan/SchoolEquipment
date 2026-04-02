@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="py-5 text-center">
+
+    <!-- Заголовок -->
+    <h1 class="fw-bold mb-2" style="color:#ffd6d6;">
+        フォーム情報アカデミー専門学校
+    </h1>
+    <p class="text-white-50 mb-5">
+        学校備品 管理システム
+    </p>
+
+    <!-- Карточки -->
+    <div class="row g-4 justify-content-center">
+
+<!-- 検索 -->
+<div class="col-md-4">
+    <a href="{% url 'dashboard' %}" class="text-decoration-none">
+        <div class="card feature-card home-card text-center p-4 h-100">
+            <i class="bi bi-search text-primary fs-1 mb-3"></i>
+            <h5 class="fw-bold text-white">備品一覧</h5>
+            <small class="text-white-50">一覧表示</small>
+        </div>
+    </a>
+</div>
+
+<!-- 履歴 -->
+<div class="col-md-4">
+    <a href="{% url 'borrow_history' %}" class="text-decoration-none">
+        <div class="card feature-card home-card text-center p-4 h-100">
+            <i class="bi bi-pencil-square text-success fs-1 mb-3"></i>
+            <h5 class="fw-bold text-white">履歴</h5>
+            <small class="text-white-50">個人履歴</small>
+        </div>
+    </a>
+</div>
+
+<!-- ご注意 -->
+<div class="col-md-4">
+    <a href="{% url 'rules' %}" class="text-decoration-none">
+        <div class="card feature-card home-card text-center p-4 h-100">
+            <i class="bi bi-shield-check text-warning fs-1 mb-3"></i>
+            <h5 class="fw-bold text-white">ご注意</h5>
+            <small class="text-white-50">利用規約・ガイド</small>
+        </div>
+    </a>
+</div>
+
+
+    </div>
+
+    {% if not user.is_authenticated %}
+    <div class="mt-5">
+        <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-5 rounded-pill">
+            利用を開始する
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

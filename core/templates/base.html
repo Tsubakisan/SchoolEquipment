@@ -1,0 +1,320 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>フォーム情報アカデミー専門学校 - 機器管理システム</title>
+    <link rel="icon" href="{% static 'favicon.ico' %}">
+
+    <!-- 1. CSS Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        
+            
+            body {
+        font-family: "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", "Meiryo", Roboto, Arial, sans-serif;
+
+        letter-spacing: 0.02em;
+        line-height: 1.7;
+
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+
+        background: linear-gradient(rgba(40, 5, 5, 0.5), rgba(0, 0, 0, 0.9)),
+                    url("{% static 'images/hana.jpg' %}") center / cover no-repeat fixed;
+
+        color: #ffffff;
+        cursor: none !important;
+        overflow-x: hidden;
+    }
+
+
+            * { cursor: none !important; }
+
+            /* ===== NAVBAR ===== */
+            .navbar {
+                background-color: rgba(40, 5, 5, 0.9) !important;
+                backdrop-filter: blur(10px);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .navbar-brand { font-weight: 800; letter-spacing: 1px; }
+            .nav-link { font-weight: 500; color: #eaeaea !important; transition: 0.3s; }
+            .nav-link:hover { color: #ff4d4d !important; transform: translateY(-2px); }
+
+            /* =====  ALERTS ===== */
+            .messages-container {
+                position: fixed; /* Để thông báo nổi lên trên */
+                top: 80px;
+                right: 20px;
+                z-index: 1060;
+                max-width: 400px;
+            }
+     
+            .mess-auto-hide {
+                background-color: rgba(61, 46, 46, 0.95) !important;
+                backdrop-filter: blur(10px);
+                color: #fff !important;
+                border-radius: 50px !important;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+                border: 1px solid rgba(255,255,255,0.2) !important;
+            }
+
+            /* ===== CARDS, TABLES, FORMS ===== */
+            .card, .table, .form-control {
+                background-color: rgba(30, 10, 10, 0.65) !important;
+                backdrop-filter: blur(8px);
+                color: #fff !important;
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                border-radius: 18px;
+            }
+            .btn-primary {
+                background-color: #ff4d4d;
+                border: none;
+                border-radius: 50px;
+                transition: 0.3s;
+            }
+            .btn-primary:hover { background-color: #ff1f1f; transform: scale(1.05); }
+
+            /* ===== CURSOR & SPARKLES ===== */
+            .fake-cursor {
+                position: fixed;
+                width: 32px;
+                height: 32px;
+                pointer-events: none;
+                z-index: 9999;
+                background-image: url("{% static 'images/paw.png' %}");
+                background-size: contain;
+                background-repeat: no-repeat;
+                transform: translate(-50%, -50%);
+                filter: drop-shadow(0 0 8px rgba(255, 150, 200, 0.7));
+            }
+            .sparkle {
+                position: fixed;
+                pointer-events: none;
+                z-index: 9998;
+                animation: sparkle-fall 2s linear forwards;
+            }
+            @keyframes sparkle-fall {
+                0% { transform: translateY(0) scale(1); opacity: 1; }
+                100% { transform: translateY(100px) scale(0); opacity: 0; }
+            }
+
+            .site-footer {
+                background: rgba(20, 5, 5, 0.9);
+                padding: 20px 0;
+                text-align: center;
+                margin-top: auto;
+            }
+            /* ===== HOVER для главных блоков ===== */
+            .card {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 25px 45px rgba(0, 0, 0, 0.55);
+            }
+
+        /* ===== HOME CARDS – LIGHT EFFECT ===== */
+    .home-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.35s ease, box-shadow 0.35s ease;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    /* мягкий подъём */
+    .home-card:hover {
+        transform: translateY(-6px);
+        box-shadow:
+            0 18px 40px rgba(0, 0, 0, 0.55),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    /* свет ИЗНУТРИ */
+    .home-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+            circle at center,
+            rgba(255, 120, 120, 0.35),
+            rgba(255, 80, 80, 0.15),
+            transparent 65%
+        );
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+    }
+
+    .home-card:hover::before {
+        opacity: 1;
+    }
+
+    /* иконка загорается */
+    .home-card i {
+        transition: color 0.3s ease, text-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .home-card:hover i {
+        transform: translateY(-2px);
+        text-shadow:
+            0 0 8px currentColor,
+            0 0 18px rgba(255, 120, 120, 0.8);
+    }
+
+
+    </style>
+</head>
+
+<body>
+    <!-- 1. Custom Cursor -->
+    <div class="fake-cursor" id="cursor"></div>
+
+    <!-- 2. Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand text-warning" href="{% url 'home' %}">
+                <i class="bi bi-mortarboard-fill"></i> フォーム情報アカデミー専門学校
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">ホーム</a></li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'borrow_history' %}">貸出・返却履歴</a></li>
+                        <li class="nav-item"><a class="nav-link fw-bold text-info" href="{% url 'dashboard' %}">ダッシュボード</a></li>
+                        
+                        <!-- CHUÔNG THÔNG BÁO -->
+                        <li class="nav-item dropdown ms-lg-2">
+                            <a class="nav-link position-relative" href="#" id="notiDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-bell-fill"></i>
+                                {% if user.notification_set.all %}
+                                    <span class="position-absolute top-1 start-100 translate-middle p-1 bg-danger border border-light rounded-circle animate__animated animate__pulse animate__infinite"></span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown animate__animated animate__fadeIn" aria-labelledby="notiDropdown">
+                                <li class="dropdown-header text-white-50 border-bottom border-secondary pb-2 mb-1">通知</li>
+                                <div class="overflow-auto" style="max-height: 350px;">
+                                    {% for noti in user.notification_set.all|dictsortreversed:"created_at"|slice:":5" %}
+                                        <li>
+                                            <div class="dropdown-item notification-item small">
+                                                {{ noti.message }}
+                                                <div class="text-white-50 mt-1" style="font-size: 0.7rem;">{{ noti.created_at|timesince }} ago</div>
+                                            </div>
+                                        </li>
+                                    {% empty %}
+                                        <li class="p-4 text-center text-white-50 small">新しい通知はありません</li>
+                                    {% endfor %}
+                                </div>
+                                <li><hr class="dropdown-divider border-secondary"></li>
+                                <li class="text-center pb-2"><a href="{% url 'borrow_history' %}" class="small text-info text-decoration-none">履歴を確認する</a></li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="nav-item"><a class="nav-link" href="{% url 'rules' %}">利用案内・規則</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">お問い合わせ</a></li>
+                </ul>
+
+                <!-- ユーザー操作エリア (Đã tích hợp Profile Link) -->
+                <div class="d-flex align-items-center">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'profile' %}" class="text-decoration-none me-3 d-flex align-items-center profile-nav-link">
+                            {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture.url }}" alt="avatar" class="rounded-circle border border-2 border-info me-2 shadow-sm" style="width: 32px; height: 32px; object-fit: cover;">
+                            {% else %}
+                                <i class="bi bi-person-circle text-info fs-4 me-2"></i>
+                            {% endif %}
+                            <span class="text-white-50 small d-none d-md-inline">
+                                ようこそ、<strong class="text-white">{{ user.username }}</strong> さん
+                            </span>
+                        </a>
+
+                        <form action="{% url 'logout' %}" method="post" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">ログアウト</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm rounded-pill px-3 me-2">ログイン</a>
+                        <a href="{% url 'register' %}" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold text-dark">新規登録</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3. Messages -->
+    <div class="messages-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} mess-auto-hide alert-dismissible fade show animate__animated animate__fadeInRight" role="alert">
+                    <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% else %}bi-exclamation-triangle-fill{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- 4. Main Content -->
+    <main class="container mt-4 pb-5 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 5. Footer -->
+    <footer class="site-footer mt-auto">
+        <div class="container text-white-50 small">
+            © 2026 フォーラム情報アカデミー専門学校 | 機器管理システム
+        </div>
+    </footer>
+
+    <!-- 6. Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Paw Cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Sparkle Effect
+        let lastTime = 0;
+        document.addEventListener('mousemove', (e) => {
+            const now = Date.now();
+            if (now - lastTime < 100) return;
+            lastTime = now;
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.innerHTML = '✨';
+            sparkle.style.left = e.clientX + "px";
+            sparkle.style.top = e.clientY + "px";
+            sparkle.style.setProperty('--rand', Math.random());
+            document.body.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 2000);
+        });
+
+        // Auto-hide messages
+        setTimeout(() => {
+            const autoHideAlerts = document.querySelectorAll('.mess-auto-hide');
+            autoHideAlerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

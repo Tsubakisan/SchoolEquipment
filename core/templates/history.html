@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-5 animate__animated animate__fadeIn">
+    <!-- Header: Tiêu đề -->
+    <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+        <h2 class="fw-bold text-white mb-0">
+            <i class="bi bi-clock-history text-warning me-2"></i>
+            {% if user.role == 'admin' %}全体の貸出履歴{% else %}自分の貸出履歴{% endif %}
+        </h2>
+        <span class="badge rounded-pill px-4 py-2" 
+              style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #ffc107;">
+            合計：{{ history.count }} 件
+        </span>
+    </div>
+
+    <!-- Bảng lịch sử: ÉP KIỂU NỀN TỐI TRONG SUỐT -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden" 
+         style="background: rgba(0, 0, 0, 0.5) !important; backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" style="background: transparent !important;">
+                <thead style="background: rgba(0, 0, 0, 0.6) !important;">
+                    <tr>
+                        <th class="ps-4 py-4 border-0 text-white-50 small fw-bold">設備</th>
+                        {% if user.role == 'admin' %}<th class="py-4 border-0 text-white-50 small fw-bold">利用者</th>{% endif %}
+                        <th class="py-4 border-0 text-white-50 small fw-bold">申請日時</th>
+                        <th class="py-4 border-0 text-white-50 small fw-bold text-center">状態</th>
+                        <th class="py-4 border-0 text-white-50 small fw-bold text-center">借用理由</th>
+                    </tr>
+                </thead>
+                <tbody style="background: transparent !important;">
+                    {% for req in history %}
+                    <tr class="history-row" style="background: transparent !important; border-bottom: 1px solid rgba(255,255,255,0.05) !important;">
+                        <!-- Thông tin thiết bị -->
+                        <td class="ps-4 py-3 border-0">
+                            <div class="d-flex align-items-center">
+                                <div class="img-container me-3">
+                                    {% if req.equipment.image %}
+                                        <img src="{{ req.equipment.image.url }}" alt="img">
+                                    {% else %}
+                                        <div class="no-img"><i class="bi bi-image"></i></div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white fs-6">{{ req.equipment.name }}</div>
+                                    <div class="text-white-50" style="font-size: 0.75rem;">S/N: {{ req.equipment.serial }}</div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Người mượn -->
+                        {% if user.role == 'admin' %}
+                        <td class="border-0">
+                            <div class="text-info small"><i class="bi bi-person-circle me-1"></i>{{ req.student.username }}</div>
+                        </td>
+                        {% endif %}
+
+                        <!-- Thời gian -->
+                        <td class="border-0 text-white-50 small">
+                            {{ req.date_requested|date:"Y/m/d H:i" }}
+                        </td>
+
+                        <!-- Trạng thái -->
+                        <td class="text-center border-0">
+                            {% if req.status == 'pending' %}
+                                <span class="badge rounded-pill px-3 py-2 bg-warning text-dark">承認待ち</span>
+                            {% elif req.status == 'approved' %}
+                                <span class="badge rounded-pill px-3 py-2 bg-info text-dark">貸出中</span>
+                            {% elif req.status == 'rejected' %}
+                                <span class="badge rounded-pill px-3 py-2 bg-danger text-white">却下</span>
+                            {% elif req.status == 'returned' %}
+                                <span class="badge rounded-pill px-3 py-2 bg-success text-white">返却済み</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Lý do -->
+                        <td class="text-center border-0">
+                            {% if req.reason %}
+                                <button class="btn btn-link text-info p-0" data-bs-toggle="tooltip" title="{{ req.reason }}">
+                                    <i class="bi bi-chat-dots-fill fs-5"></i>
+                                </button>
+                            {% else %}
+                                <span class="text-white-50">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-white-50 border-0">
+                            履歴データがありません
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ÉP BẢNG TRỞ NÊN TRONG SUỐT */
+    .table, .table td, .table th, .table tr {
+        background-color: transparent !important;
+        color: white !important;
+    }
+
+    .history-row:hover {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    .img-container {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.1);
+        flex-shrink: 0;
+    }
+    .img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .no-img {
+        width: 100%;
+        height: 100%;
+        background: #222;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #444;
+    }
+
+    .badge {
+        font-weight: 700;
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    });
+</script>
+
+{% endblock %}

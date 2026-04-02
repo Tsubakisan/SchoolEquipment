@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center animate__animated animate__fadeInUp">
+    <div class="col-md-7 col-lg-6">
+        <!-- Card với hiệu ứng kính mờ đặc trưng -->
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            <div class="card-header border-0 py-4 text-center" 
+                 style="background: linear-gradient(135deg, #781414, #3d0a0a);">
+                <h3 class="mb-0 fw-bold text-white">
+                    <i class="bi bi-file-earmark-text me-2"></i>貸出申請の確認
+                </h3>
+            </div>
+            
+            <div class="card-body p-4 p-lg-5">
+                <!-- Thông tin thiết bị -->
+                <div class="text-center mb-4 pb-3 border-bottom border-secondary">
+                    <p class="text-white-50 mb-1 small">借用するデバイス </p>
+                    <h4 class="fw-bold text-info mb-1">{{ equipment.name }}</h4>
+                    <span class="badge bg-dark border border-secondary text-white-50 px-3">
+                        S/N: {{ equipment.serial }}
+                    </span>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Ô nhập lý do mượn -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-white mb-2">
+                            <i class="bi bi-pencil-square me-1"></i> {{ form.reason.label }}
+                        </label>
+                        <!-- Thêm class form-control để đồng bộ với Bootstrap 5 -->
+                        <div class="reason-input-wrapper">
+                            {{ form.reason }}
+                        </div>
+                        {% if form.reason.errors %}
+                            <div class="text-danger small mt-1">{{ form.reason.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- BẢNG ĐIỀU KHOẢN (Sẽ KHÔNG bị biến mất) -->
+                    <div class="alert alert-warning border-0 rounded-4 p-3 mb-4 shadow-sm" 
+                         style="background-color: rgba(255, 193, 7, 0.15); color: #ffeeba;">
+                        <h6 class="fw-bold mb-2">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>利用に関する誓約内容
+                        </h6>
+                        <ul class="mb-0 small ps-3" style="line-height: 1.6;">
+                            <li>学術・実習目的のみに使用し、私的に利用しません。</li>
+                            <li>無断でソフトウェアのインストールや分解・修理を行いません。</li>
+                            <li>紛失、盗難、または過失による破損が発生した場合は直ちに報告し、必要に応じて修理費用を負担します。</li>
+                        </ul>
+                    </div>
+
+                    <!-- Ô tích chọn cam kết -->
+                    <div class="form-check mb-5 d-flex align-items-center">
+                        <div class="checkbox-wrapper me-3">
+                            {{ form.agreement }}
+                        </div>
+                        <label class="form-check-label fw-bold text-white pointer-cursor" 
+                               for="{{ form.agreement.id_for_label }}" 
+                               style="cursor: none !important;">
+                            上記の内容を理解し、遵守することを誓約します
+                        </label>
+                    </div>
+
+                    <!-- Nút bấm -->
+                    <div class="d-grid gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow">
+                            <i class="bi bi-send-fill me-2"></i> 貸出申請を送信する
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-link text-white-50 text-decoration-none rounded-pill">
+                            <i class="bi bi-x-circle me-1"></i> キャンセルして戻る
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Làm đẹp ô Textarea */
+    textarea {
+        width: 100% !important;
+        background-color: rgba(0, 0, 0, 0.3) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 12px !important;
+        padding: 15px !important;
+        color: white !important;
+        min-height: 120px;
+        transition: 0.3s;
+    }
+    textarea:focus {
+        border-color: #ff4d4d !important;
+        box-shadow: 0 0 10px rgba(255, 77, 77, 0.2) !important;
+        outline: none;
+    }
+
+    /* Tùy chỉnh checkbox to hơn */
+    input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: none !important;
+    }
+
+    .card {
+        background-color: rgba(30, 10, 10, 0.75) !important;
+        backdrop-filter: blur(15px);
+    }
+</style>
+{% endblock %}

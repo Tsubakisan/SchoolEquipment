@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5 animate__animated animate__fadeIn">
+    <!-- KHU VỰC ẢNH NỀN & AVATAR -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4" style="background: rgba(30, 10, 10, 0.6); backdrop-filter: blur(15px);">
+        <div class="cover-photo" style="height: 250px; background: url('{% if profile_user.cover_photo %}{{ profile_user.cover_photo.url }}{% else %}/static/images/default_cover.jpg{% endif %}') center/cover;">
+        </div>
+        <div class="profile-header px-4 pb-4 text-center text-md-start">
+            <div class="d-md-flex align-items-end" style="margin-top: -75px;">
+                <img src="{% if profile_user.profile_picture %}{{ profile_user.profile_picture.url }}{% else %}/static/images/default_user.png{% endif %}" 
+                     class="rounded-circle border border-4 border-dark shadow" style="width: 150px; height: 150px; object-fit: cover; background: #222;">
+                <div class="ms-md-4 mt-3">
+                    <h2 class="fw-bold text-white mb-0">{{ profile_user.last_name }} {{ profile_user.first_name }}</h2>
+                    <p class="text-white-50">@{{ profile_user.username }} | <span class="badge bg-info text-dark">{{ profile_user.get_role_display }}</span></p>
+                </div>
+                <div class="ms-auto mt-3">
+                    {% if not is_admin_view %}
+                        <!-- Nút cho học sinh -->
+                        <a href="{% url 'borrow_history' %}" class="btn btn-outline-warning rounded-pill px-4">
+                            <i class="bi bi-clock-history"></i> 貸出履歴へ
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- CỘT TRÁI: THÔNG TIN CHI TIẾT -->
+        <div class="col-md-5">
+            <div class="card border-0 p-4 mb-4 shadow" style="background: rgba(20, 5, 5, 0.7);">
+                <h4 class="text-info fw-bold mb-4 border-bottom border-secondary pb-2">基本情報</h4>
+                <div class="space-y-3">
+                    <div class="mb-3">
+                        <label class="text-white-50 small">学籍番号</label>
+                        <div class="fs-5 text-white">{{ profile_user.student_id|default:"未設定" }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-white-50 small">クラス</label>
+                        <div class="fs-5 text-white">{{ profile_user.classroom|default:"未設定" }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-white-50 small">メール</label>
+                        <div class="fs-5 text-white">{{ profile_user.email }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-white-50 small">電話番号</label>
+                        <div class="fs-5 text-white">{{ profile_user.phone|default:"未設定" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: FORM CHỈNH SỬA (Hoặc Lịch sử mượn nếu là Admin xem) -->
+        <div class="col-md-7">
+            {% if not is_admin_view %}
+            <div class="card border-0 p-4 shadow" style="background: rgba(30, 10, 10, 0.6);">
+                <h4 class="text-warning fw-bold mb-4">プロフィール編集</h4>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">保存する</button>
+                </form>
+            </div>
+            {% else %}
+            <!-- Nếu Admin xem: Hiện lịch sử mượn đồ của học sinh này -->
+            <div class="card border-0 p-4 shadow" style="background: rgba(30, 10, 10, 0.6);">
+                <h4 class="text-success fw-bold mb-4">貸出中の備品</h4>
+                <table class="table table-dark table-hover">
+                    <thead><tr><th>備品名</th><th>日付</th></tr></thead>
+                    <tbody>
+                        {% for h in user_history %}
+                        <tr><td>{{ h.equipment.name }}</td><td>{{ h.date_requested|date:"Y/m/d" }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* ===== Image area ===== */
+.item-image-wrapper {
+    height: 220px;
+    background:
+        radial-gradient(circle at center,
+            rgba(255,255,255,0.98),
+            rgba(235,235,235,0.9)
+        );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.item-image-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 35px rgba(0,0,0,0.12);
+    pointer-events: none;
+}
+
+.item-image {
+    max-width: 85%;
+    max-height: 85%;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.25));
+    transition: transform 0.4s ease, filter 0.4s ease;
+}
+
+/* ===== Card ===== */
+.item-card {
+    background: rgba(25, 20, 20, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    border: 1px solid rgba(255,255,255,0.05) !important;
+}
+
+.item-card:hover {
+    transform: translateY(-8px);
+    box-shadow:
+        0 28px 60px rgba(255, 90, 90, 0.35),
+        0 12px 30px rgba(0,0,0,0.6);
+}
+
+.item-card:hover .item-image {
+    transform: scale(1.08);
+    filter:
+        drop-shadow(0 20px 35px rgba(255,120,120,0.45))
+        drop-shadow(0 6px 14px rgba(0,0,0,0.4));
+}
+
+/* ===== Text layout ===== */
+.card-body {
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.card-body p,
+.card-body div {
+    color: #cfcfcf;
+}
+/* ===== Status badge ===== */
+.status-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+    z-index: 5;
+}
+
+.status-available { background: linear-gradient(135deg, #2ecc71, #27ae60); color: #fff; }
+.status-borrowed { background: linear-gradient(135deg, #f1c40f, #f39c12); color: #222; }
+.status-broken { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; }
+
+/* ===== Search box ===== */
+.search-box {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 999px;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    background: rgba(255,255,255,0.12);
+    box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.15),
+        0 10px 25px rgba(0,0,0,0.35);
+}
+
+.search-input {
+    flex: 1; padding: 14px 22px; border: none; outline: none; background: transparent; color: #fff; font-size: 0.95rem;
+}
+.search-input::placeholder { color: rgba(255,255,255,0.55); }
+.search-btn {
+    padding: 0 26px; border: none; background: linear-gradient(135deg, #ff6a6a, #ff3d3d); color: #fff; font-weight: 600; transition: all 0.25s ease;
+}
+.search-btn:hover { background: linear-gradient(135deg, #ff8a8a, #ff5252); }
+.search-box:focus-within { box-shadow: inset 0 0 0 1px rgba(255,100,100,0.25), 0 0 25px rgba(255,100,100,0.45); }
+
+/* Nút đặt lịch tùy chỉnh */
+.btn-reserve {
+    border: 2px solid #f1c40f;
+    color: #f1c40f;
+    transition: 0.3s;
+}
+.btn-reserve:hover {
+    background: #f1c40f;
+    color: #000;
+}
+</style>
+
+<div class="row mb-4 align-items-center mt-3 animate__animated animate__fadeInDown">
+    <div class="col-md-7">
+        <h2 class="fw-bold text-white">
+            <i class="bi bi-person-circle me-2 text-info"></i>ようこそ、{{ user.username }} さん 
+        </h2>
+        <p class="text-white-50 mb-0">利用可能な備品を検索・借用できます。</p>
+    </div>
+
+    <div class="col-md-5">
+        <form method="get" class="search-box d-flex ms-auto">
+            <input type="text" name="search" class="search-input" placeholder="備品名を検索..." value="{{ request.GET.search }}">
+            <button type="submit" class="search-btn">検索</button>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+{% for item in items %}
+    <div class="col-md-4 mb-4 animate__animated animate__zoomIn">
+        <div class="card item-card h-100 border-0 overflow-hidden">
+            <!-- Badge trạng thái -->
+            {% if item.status == 'available' %}
+                <span class="status-badge status-available">利用可能</span>
+            {% elif item.status == 'borrowed' %}
+                <span class="status-badge status-borrowed">貸出中</span>
+            {% else %}
+                <span class="status-badge status-broken">故障中</span>
+            {% endif %}
+
+            <div class="item-image-wrapper">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" class="item-image" alt="{{ item.name }}">
+                {% else %}
+                    <div class="text-muted text-center">
+                        <i class="bi bi-image fs-1 opacity-25"></i>
+                        <div>画像なし</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card-body">
+                <h5 class="card-title">{{ item.name }}</h5>
+                <p class="small mb-2">
+                    管理番号：<code>{{ item.serial }}</code>
+                </p>
+
+                <div class="small mb-3 flex-grow-1 text-white-50">
+                    {{ item.description|truncatechars:100 }}
+                </div>
+
+                <p class="small">
+                    <strong>機器状態：</strong>
+                    <span class="text-info">{{ item.condition|truncatechars:30 }}</span>
+                </p>
+
+                <!-- KHU VỰC NÚT BẤM ĐÃ TÍCH HỢP ĐẶT LỊCH -->
+                <div class="mt-auto pt-3">
+                {% if item.status == 'available' %}
+                    <a href="{% url 'borrow_item' item.pk %}"
+                       class="btn btn-primary w-100 rounded-pill fw-bold shadow">
+                        <i class="bi bi-pencil-square me-1"></i>
+                        貸出を申請する
+                    </a>
+                {% elif item.status == 'borrowed' %}
+                    <!-- Nút Đặt lịch (予約) dành cho máy đang cho người khác mượn -->
+                    <a href="{% url 'reserve_item' item.pk %}"
+                       class="btn btn-reserve w-100 rounded-pill fw-bold">
+                        <i class="bi bi-calendar-event me-1"></i>
+                        予約する 
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary w-100 rounded-pill disabled" disabled>
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        故障中
+                    </button>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <div class="col-12 text-center py-5 text-white-50">
+        <i class="bi bi-search fs-1 d-block mb-3 opacity-25"></i>
+        一致する備品が見つかりませんでした。
+    </div>
+{% endfor %}
+</div>
+
+{% endblock %}

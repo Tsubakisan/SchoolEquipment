@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5 animate__animated animate__fadeIn">
+
+    <!-- HEADER -->
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-white mb-1">お問い合わせ</h2>
+        <p class="text-white-50 small">サポート・設備管理窓口</p>
+    </div>
+
+    <div class="row g-5">
+        <!-- CỘT TRÁI: THÔNG TIN VÀ BẢN ĐỒ -->
+        <div class="col-md-6 d-flex flex-column gap-4">
+            <div class="info-box">
+                <i class="bi bi-geo-alt-fill text-danger"></i>
+                <div>
+                    <div class="title">所在地</div>
+                    <div class="desc">新潟専門学校・設備管理室（1階）</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <i class="bi bi-telephone-fill text-success"></i>
+                <div>
+                    <div class="title">電話番号</div>
+                    <div class="desc">012-3456-7890（平日）</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <i class="bi bi-envelope-fill text-primary"></i>
+                <div>
+                    <div class="title">メールアドレス</div>
+                    <div class="desc">support@niigata-school.jp</div>
+                </div>
+            </div>
+
+            <div class="map-box">
+                <div class="map-title"><i class="bi bi-map-fill"></i> アクセス</div>
+                <div class="map-wrapper">
+                    <iframe src="https://www.google.com/maps?q=新潟専門学校&output=embed" loading="lazy"></iframe>
+                </div>
+                <a href="https://maps.google.com/?q=新潟専門学校" target="_blank" class="map-link">Google Mapで開く</a>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: THẦY GIÁO VÀ HỆ THỐNG BÌNH LUẬN -->
+        <div class="col-md-6">
+            <!-- Teacher Card -->
+            <div class="teacher-card text-center p-4 mb-5">
+                <img src="/media/inu.jpg" alt="先生" class="teacher-photo mb-3">
+                <h5 class="text-white mb-1">先生</h5>
+                <p class="text-white-50 small mb-3">設備管理担当 🐾</p>
+                <span class="teacher-badge">お気軽にご相談ください</span>
+            </div>
+
+            <!-- FEEDBACK FORM -->
+            <div class="feedback-section mt-4">
+                <h4 class="text-white mb-4 fw-bold border-bottom pb-2">メッセージボード</h4>
+                
+                <form method="post" class="mb-5">
+                    {% csrf_token %}
+                    <div class="input-group-custom p-3 rounded-4 mb-3">
+                        <textarea name="message" class="form-control bg-transparent border-0 text-white shadow-none" 
+                                  rows="2" placeholder="質問やメッセージを入力してください..." required></textarea>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 shadow">送信する </button>
+                    </div>
+                </form>
+
+                <!-- Message List -->
+                <div class="message-list overflow-auto" style="max-height: 500px;">
+                    {% for msg in all_messages %}
+                    <div class="msg-card p-3 mb-3 border-0 rounded-4 shadow-sm animate__animated animate__fadeInUp">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-info fw-bold small"><i class="bi bi-person-fill"></i> {{ msg.user.username }}</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-white-50 x-small">{{ msg.created_at|date:"m/d H:i" }}</span>
+                                {% if user.role == 'admin' %}
+                                <a href="{% url 'delete_contact' msg.pk %}" class="text-danger" onclick="return confirm('削除しますか？')">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="text-white mb-2 mt-1 small">{{ msg.message }}</p>
+
+                        <!-- Admin Reply Area -->
+                        {% if msg.admin_reply %}
+                        <div class="reply-box mt-2 p-2 rounded-3">
+                            <small class="text-warning fw-bold"><i class="bi bi-reply-fill"></i> Admin:</small>
+                            <p class="mb-0 text-white-50 x-small">{{ msg.admin_reply }}</p>
+                        </div>
+                        {% elif user.role == 'admin' %}
+                        <form action="{% url 'reply_contact' msg.pk %}" method="post" class="mt-2 d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="text" name="admin_reply" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="返信を書く...">
+                            <button type="submit" class="btn btn-sm btn-success rounded-pill">返信</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-center text-white-50 small py-4">メッセージはありません。</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* GIỮ NGUYÊN STYLE CỦA BẠN VÀ THÊM MỚI */
+.info-box {
+    display: flex; gap: 18px; align-items: center; padding: 22px 26px;
+    border-radius: 18px; background: rgba(255,255,255,0.06); transition: all 0.3s ease;
+}
+.info-box:hover { background: rgba(255,255,255,0.12); transform: translateY(-3px); }
+.info-box i { font-size: 1.6rem; }
+.info-box .title { color: #ffffff; font-weight: 600; font-size: 0.95rem; }
+.info-box .desc { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+
+.teacher-card { background: rgba(0,0,0,0.35); border-radius: 24px; }
+.teacher-photo {
+    width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+    border: 4px solid rgba(255,255,255,0.2); box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+.teacher-badge {
+    display: inline-block; padding: 8px 18px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255,100,100,0.25), rgba(255,180,200,0.25));
+    color: #fff; font-size: 0.85rem;
+}
+
+.map-box { margin-top: 12px; padding: 20px 22px; border-radius: 20px; background: rgba(255,255,255,0.06); }
+.map-wrapper { overflow: hidden; border-radius: 16px; }
+.map-wrapper iframe { width: 100%; height: 200px; border: 0; }
+
+/* STYLE CHO PHẦN BÌNH LUẬN */
+.input-group-custom { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); }
+.msg-card { background: rgba(255,255,255,0.05); border-left: 3px solid #ff4d4d !important; }
+.reply-box { background: rgba(255, 193, 7, 0.1); border-left: 2px solid #ffc107; }
+.x-small { font-size: 0.75rem; }
+.map-link { font-size: 0.8rem; color: rgba(255,255,255,0.6); text-decoration: none; }
+.message-list::-webkit-scrollbar { width: 5px; }
+.message-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+</style>
+{% endblock %}
